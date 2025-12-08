@@ -44,7 +44,7 @@ public async Task<IActionResult> GetStats()
     }
 }
 
-        // 2. CAMPAÑAS DESTACADAS (Versión Final: Con Imágenes y Redirección ONG)
+        // 2. CAMPAÑAS DESTACADAS
 [HttpGet("campanas-destacadas")]
 public async Task<IActionResult> GetDestacadas()
 {
@@ -59,7 +59,7 @@ public async Task<IActionResult> GetDestacadas()
                 c.Id,
                 c.Nombre, 
                 c.Descripcion,
-                c.OngId // <--- Fundamental para que funcione el botón "Ver detalles"
+                c.OngId 
             })
             .ToListAsync();
 
@@ -70,7 +70,7 @@ public async Task<IActionResult> GetDestacadas()
         {
             var rutaImagen = "";
             try {
-                // Tu lógica original para obtener la imagen desde la tabla "Imagenes_Campanas"
+                
                 var resultado = await _context.Database
                     .SqlQueryRaw<string>("SELECT TOP 1 Ruta FROM Imagenes_Campanas WHERE CampanaID = {0}", c.Id)
                     .ToListAsync();
@@ -83,10 +83,10 @@ public async Task<IActionResult> GetDestacadas()
             // PASO 3: Armamos el objeto final para el Frontend
             listaFinal.Add(new {
                 id = c.Id,
-                ongId = c.OngId, // <--- ¡CORREGIDO! Aquí debe ser c.OngId (no c.Id)
+                ongId = c.OngId, 
                 nombre = c.Nombre,
                 descripcion = c.Descripcion,
-                imagen = rutaImagen // <--- Aquí va la imagen recuperada
+                imagen = rutaImagen 
             });
         }
 

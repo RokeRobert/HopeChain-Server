@@ -1,7 +1,6 @@
 // ==========================================
 // CONFIGURACIÓN
 // ==========================================
-
 const baseUrl = 'http://localhost:5001';
 
 const API_ONGS_LISTA = '/api/ongs'; 
@@ -12,11 +11,10 @@ const API_REGISTRO_ONG = '/api/RegistroOng';
 // INICIALIZACIÓN
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    cargarListaONGs();   // Carga las ONGs para "Unirme a existente"
-    cargarCatalogos();   // Carga Sectores y Países para "Nueva ONG"
-    
-    // Asegurar estado inicial correcto de los formularios
-    toggleModo();
+    console.log("--> JS Cargado correctamente. Iniciando...");
+    cargarListaONGs();   
+    cargarCatalogos();   
+    toggleModo(); // Estado inicial correcto
 });
 
 // ==========================================
@@ -25,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Alternar entre "Unirme a existente" y "Crear Nueva"
 window.toggleModo = function() {
-    // Busca cuál radio button está seleccionado
     const radioSeleccionado = document.querySelector('input[name="modoOng"]:checked');
     if (!radioSeleccionado) return;
 
@@ -34,127 +31,144 @@ window.toggleModo = function() {
     const bloqueNueva = document.getElementById('bloque-nueva');
 
     if (modo === 'existente') {
-        bloqueExistente.classList.remove('hidden');
-        bloqueNueva.classList.add('hidden');
-        setRequiredNueva(false); // Apagar validación de campos de nueva ONG
+        if(bloqueExistente) bloqueExistente.classList.remove('hidden');
+        if(bloqueNueva) bloqueNueva.classList.add('hidden');
     } else {
-        bloqueExistente.classList.add('hidden');
-        bloqueNueva.classList.remove('hidden');
-        setRequiredNueva(true); // Encender validación
+        if(bloqueExistente) bloqueExistente.classList.add('hidden');
+        if(bloqueNueva) bloqueNueva.classList.remove('hidden');
     }
-}
+};
 
-// Activa o desactiva el atributo 'required' para que el navegador no bloquee el envío
-function setRequiredNueva(isRequired) {
-    const camposIds = ['oNombre', 'oDesc', 'oRFC', 'cNombre', 'cCorreo'];
-    camposIds.forEach(id => {
-        const el = document.getElementById(id);
-        if(el) el.required = isRequired;
-    });
-}
+// Mostrar input de "Otro Sector"
+window.verificarSector = function(elementoSelect) {
+    const divOtro = document.getElementById('divSectorOtro');
+    const inputOtro = document.getElementById('oSectorOtroInput');
+
+    if (elementoSelect.value === 'otro') {
+        divOtro.style.display = 'block'; 
+        inputOtro.focus();
+    } else {
+        divOtro.style.display = 'none';  
+        inputOtro.value = '';            
+    }
+};
 
 // ==========================================
-// 2. CARGA DE DATOS (Backend)
+// 2. CARGA DE DATOS
 // ==========================================
-
-// Cargar lista de ONGs existentes
 async function cargarListaONGs() {
     try {
         const res = await fetch(baseUrl + API_ONGS_LISTA);
-        if (!res.ok) throw new Error("Error al cargar lista de ONGs");
+        if(!res.ok) {
+            console.warn("No se pudo cargar la lista de ONGs");
+            return; 
+        }
         
         const ongs = await res.json();
         const select = document.getElementById('selectOngExistente');
-        select.innerHTML = '<option value="">Seleccione su organización...</option>';
         
-        if(ongs.length === 0) {
-            const opt = document.createElement('option');
-            opt.textContent = "No hay ONGs registradas aún";
-            select.appendChild(opt);
-            return;
+        if(select) {
+            select.innerHTML = '<option value="">Seleccione su organización...</option>';
+            
+            if(ongs && ongs.length > 0) {
+                ongs.forEach(ong => {
+                    const opt = document.createElement('option');
+                    opt.value = ong.id; 
+                    opt.textContent = ong.nombre;
+                    select.appendChild(opt);
+                });
+            }
         }
-
-        ongs.forEach(ong => {
-            const opt = document.createElement('option');
-            opt.value = ong.id; // El ID de la ONG
-            opt.textContent = ong.nombre;
-            select.appendChild(opt);
-        });
-    } catch (e) { 
-        console.error("Error cargando ONGs", e); 
-    }
+    } catch (e) { console.error("Error cargando ONGs", e); }
 }
 
-// Cargar Catálogos (Sectores y Países) - ¡IMPORTANTE PARA LA LLAVE FORÁNEA!
 async function cargarCatalogos() {
     try {
         const res = await fetch(baseUrl + API_CATALOGOS);
-        if (!res.ok) throw new Error("Error al cargar catálogos");
-        
+        if(!res.ok) {
+            console.warn("No se pudieron cargar los catálogos");
+            return;
+        }
+
         const data = await res.json();
 
-        // 1. Llenar Select de SECTOR (Tipos ONG)
+        // 1. Sectores
         const selectSector = document.getElementById('oSector');
-        selectSector.innerHTML = '<option value="">Selecciona el sector...</option>';
-        
-        if (data.sectores) {
-            data.sectores.forEach(sector => {
-                const opt = document.createElement('option');
-                opt.value = sector.id; // Esto envía el número (ej: 1, 2) al servidor
-                opt.textContent = sector.nombre; // Esto muestra el texto (ej: Salud)
-                selectSector.appendChild(opt);
-            });
+        if(selectSector) {
+            selectSector.innerHTML = '<option value="">Selecciona el sector...</option>';
+            if (data.sectores) {
+                data.sectores.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id; opt.textContent = s.nombre; 
+                    selectSector.appendChild(opt);
+                });
+                // Opción Extra Manual
+                const optOtro = document.createElement('option');
+                optOtro.value = "otro"; optOtro.textContent = "Otro (Especificar)";
+                selectSector.appendChild(optOtro);
+            }
         }
 
-        // 2. Llenar Select de PAÍS
+        // 2. Países
         const selectPais = document.getElementById('oPais');
-        selectPais.innerHTML = '<option value="">Selecciona el país...</option>';
-        
-        if (data.paises) {
-            data.paises.forEach(pais => {
-                const opt = document.createElement('option');
-                opt.value = pais.id;
-                opt.textContent = pais.nombre;
-                selectPais.appendChild(opt);
-            });
+        if(selectPais) {
+            selectPais.innerHTML = '<option value="">Selecciona el país...</option>';
+            if (data.paises) {
+                // Ordenar alfabéticamente
+                data.paises.sort((a, b) => a.nombre.localeCompare(b.nombre));
+                
+                data.paises.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id; opt.textContent = p.nombre;
+                    selectPais.appendChild(opt);
+                });
+            }
         }
-
-    } catch (e) {
-        console.error("Error cargando catálogos", e);
-    }
+    } catch (e) { console.error("Error cargando catálogos", e); }
 }
 
 // ==========================================
-// 3. ENVÍO DEL FORMULARIO
+// 3. ENVÍO DEL FORMULARIO (FUNCIÓN MANUAL)
 // ==========================================
-document.getElementById('formRegistroONG').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
+window.enviarFormularioManual = async function() {
+    console.log("--> Iniciando envío manual..."); 
+
     const btn = document.querySelector('.btn-registrar');
     const errorMsg = document.getElementById('mensajeError');
-    const modo = document.querySelector('input[name="modoOng"]:checked').value;
+    const modoRadio = document.querySelector('input[name="modoOng"]:checked');
+    const modo = modoRadio ? modoRadio.value : 'existente';
 
-    // A. Validaciones Locales
+    // VALIDACIONES BÁSICAS
+    const nombre = document.getElementById('uNombre').value;
     const pass = document.getElementById('uPass').value;
     const confirm = document.getElementById('uPassConfirm').value;
+
+    if(!nombre || !pass) {
+        alert("Por favor completa tus datos personales.");
+        return;
+    }
     
     if (pass !== confirm) {
         alert("Las contraseñas no coinciden");
         return;
     }
 
-    if (modo === 'existente' && !document.getElementById('selectOngExistente').value) {
-        alert("Por favor selecciona una organización de la lista.");
-        return;
+    if (modo === 'existente') {
+        const selectExistente = document.getElementById('selectOngExistente');
+        if (!selectExistente.value) {
+            alert("Por favor selecciona una organización.");
+            return;
+        }
     }
 
-    // Bloquear botón para evitar doble clic
-    btn.disabled = true;
-    btn.textContent = "Procesando...";
-    errorMsg.style.display = 'none';
+    // Bloquear botón
+    if(btn) {
+        btn.disabled = true;
+        btn.textContent = "Procesando...";
+    }
+    if(errorMsg) errorMsg.style.display = 'none';
 
     try {
-        // B. Preparar Datos (FormData es necesario para enviar archivos)
         const formData = new FormData();
 
         // -- Datos Usuario --
@@ -163,10 +177,9 @@ document.getElementById('formRegistroONG').addEventListener('submit', async (e) 
         formData.append('uApellidoMaterno', document.getElementById('uApellidoMaterno').value); 
         formData.append('uCorreo', document.getElementById('uCorreo').value);
         formData.append('uPass', pass);
-        formData.append('modo', modo); // "existente" o "nueva"
+        formData.append('modo', modo);
 
         if (modo === 'existente') {
-            // Solo enviamos el ID de la ONG seleccionada
             formData.append('ongId', document.getElementById('selectOngExistente').value);
         } 
         else {
@@ -176,32 +189,40 @@ document.getElementById('formRegistroONG').addEventListener('submit', async (e) 
             formData.append('oRFC', document.getElementById('oRFC').value);
             formData.append('oWeb', document.getElementById('oWeb').value);
             
-            // Aquí enviamos los IDs seleccionados de los combos que cargamos dinámicamente
-            formData.append('oSector', document.getElementById('oSector').value); 
+            // Lógica Sector (Texto o ID)
+            const selectSector = document.getElementById('oSector');
+            const inputOtro = document.getElementById('oSectorOtroInput');
+            
+            // Si es 'otro', mandamos el texto. Si no, el ID.
+            let sectorFinal = (selectSector.value === 'otro') ? inputOtro.value : selectSector.value;
+            formData.append('oSector', sectorFinal); 
+
             formData.append('oPais', document.getElementById('oPais').value);
             
-            // -- Contacto ONG --
+            // Contacto
             formData.append('cNombre', document.getElementById('cNombre').value);
             formData.append('cTel', document.getElementById('cTel').value);
             formData.append('cCorreo', document.getElementById('cCorreo').value);
 
-            // -- Archivos --
-            const fileLogo = document.getElementById('fileLogo').files[0];
-            const fileComp = document.getElementById('fileComprobante').files[0];
+            // Archivos
+            const fileLogoInput = document.getElementById('fileLogo');
+            const fileCompInput = document.getElementById('fileComprobante');
 
-            if (fileLogo) formData.append('fileLogo', fileLogo);
-            if (fileComp) formData.append('fileComprobante', fileComp);
+            if (fileLogoInput && fileLogoInput.files[0]) {
+                formData.append('fileLogo', fileLogoInput.files[0]);
+            }
+            if (fileCompInput && fileCompInput.files[0]) {
+                formData.append('fileComprobante', fileCompInput.files[0]);
+            }
         }
 
         console.log("Enviando datos a:", baseUrl + API_REGISTRO_ONG);
 
-        // C. Enviar al Servidor
         const response = await fetch(baseUrl + API_REGISTRO_ONG, {
             method: 'POST',
             body: formData 
         });
 
-        // D. Procesar Respuesta
         let result;
         try { 
             result = await response.json(); 
@@ -213,16 +234,21 @@ document.getElementById('formRegistroONG').addEventListener('submit', async (e) 
             throw new Error(result.message || "Error desconocido en el servidor");
         }
 
-        // Éxito
         alert("¡Registro completado! " + (modo === 'nueva' ? "Tu ONG está pendiente de validación." : "Bienvenido al equipo."));
         window.location.href = "login.html"; // Redirigir al login
 
     } catch (error) {
         console.error(error);
-        errorMsg.textContent = "Error: " + error.message;
-        errorMsg.style.display = 'block';
+        if(errorMsg) {
+            errorMsg.textContent = "Error: " + error.message;
+            errorMsg.style.display = 'block';
+        } else {
+            alert("Error: " + error.message);
+        }
     } finally {
-        btn.disabled = false;
-        btn.textContent = "Finalizar Registro";
+        if(btn) {
+            btn.disabled = false;
+            btn.textContent = "Finalizar Registro";
+        }
     }
-});
+};

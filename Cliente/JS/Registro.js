@@ -1,16 +1,18 @@
 // --- CONFIGURACIÓN ---
 const baseUrl = (typeof SERVER_BASE_URL !== 'undefined') ? SERVER_BASE_URL : 'http://localhost:5001';
 const API_REGISTRO = '/api/registro';
+const API_CATALOGOS = '/api/catalogos'; // <--- AGREGADO: Ruta para pedir los países
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('formRegistro');
     const mensajeError = document.getElementById('mensajeError');
     const btnSubmit = document.querySelector('.btn-registrar');
 
-    // Animación de corazones
-    iniciarAnimacionCorazones();
+    // 1. Cargar la lista de países al iniciar
+    cargarPaises(); 
 
-    
+    // 2. Iniciar animación
+    iniciarAnimacionCorazones();
 
     if (form) {
         form.addEventListener('submit', async (e) => {
@@ -23,7 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btnSubmit.disabled = true;
             btnSubmit.textContent = "Registrando...";
 
-            // 1. Capturar datos
+            // Capturar datos
+            // IMPORTANTE: Asegúrate que los IDs en tu HTML coincidan con estos
             const nombres = document.getElementById('nombres').value.trim();
             const apellidoP = document.getElementById('apellidoP').value.trim();
             const apellidoM = document.getElementById('apellidoM').value.trim();
@@ -31,13 +34,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const password = document.getElementById('contrasena').value;
             const confirmPassword = document.getElementById('confirmarContrasena').value;
             
-            const paisId = parseInt(document.getElementById('pais').value);
-           
-            const tipoCuentaId = 2; // 2 = Usuario (Valor por defecto)
+            // Validamos que se haya seleccionado un país
+            const selectPais = document.getElementById('pais');
+            if (!selectPais.value) {
+                mostrarError("Por favor selecciona un país.");
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Registrarse";
+                return;
+            }
+            const paisId = parseInt(selectPais.value);
             
+            const tipoCuentaId = 2; // 2 = Usuario Normal
             const rolId = document.getElementById('rol') ? parseInt(document.getElementById('rol').value) : 1;
 
-            // 2. Validaciones
+            // Validaciones
             if (password !== confirmPassword) {
                 mostrarError("Las contraseñas no coinciden.");
                 btnSubmit.disabled = false;
@@ -51,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // 3. DTO para enviar al servidor
+            // DTO para enviar al servidor
             const nuevoUsuario = {
                 nombres: nombres,
                 apellidoPaterno: apellidoP,
@@ -60,10 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 contrasena: password, 
                 paisId: paisId,
                 tipoCuentaId: tipoCuentaId
-                
             };
 
-            // 4. Enviar
+            // Enviar
             try {
                 const response = await fetch(baseUrl + API_REGISTRO, {
                     method: 'POST',
@@ -101,7 +110,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// --- ANIMACIÓN (Igual que antes) ---
+// --- FUNCIÓN PARA CARGAR PAÍSES (NUEVA) ---
+async function cargarPaises() {
+    try {
+        const res = await fetch(baseUrl + API_CATALOGOS);
+        if(!res.ok) {
+            console.error("Error al cargar catálogo de países");
+            return;
+        }
+
+        const data = await res.json();
+        
+        // Buscamos el select por su ID. 
+        // IMPORTANTE: En tu HTML debe ser <select id="pais">
+        const selectPais = document.getElementById('pais');
+
+        if (selectPais && data.paises) {
+            selectPais.innerHTML = '<option value="">Selecciona tu país...</option>';
+
+            // Ordenar alfabéticamente
+            data.paises.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+            data.paises.forEach(pais => {
+                const opt = document.createElement('option');
+                opt.value = pais.id;
+                opt.textContent = pais.nombre;
+                selectPais.appendChild(opt);
+            });
+        }
+    } catch (e) {
+        console.error("Error de red cargando países:", e);
+    }
+}
+
+// --- ANIMACIÓN ---
 function iniciarAnimacionCorazones() {
     const svgContainer = document.getElementById('svg-hearts');
     if(!svgContainer) return;

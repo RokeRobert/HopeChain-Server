@@ -98,7 +98,7 @@
             </div>
             
             <div class="input-group">
-                <label>Descripción / Misión</label>
+                <p><label>Descripción / Misión</label></p>
                 <textarea id="oDesc" rows="3"></textarea>
             </div>
 
@@ -113,19 +113,24 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="input-group">
-                    <label>Sector</label>
-                    <select id="oSector">
-                        <option value="">Cargando sectores...</option>
-                        </select>
-                </div>
-                <div class="input-group">
-                    <label>País</label>
-                    <select id="oPais">
-                        <option value="">Cargando países...</option>
-                         </select>
-                </div>
+             <div class="row">
+                    <div class="input-group">
+                      <label>Sector</label>
+                       <select id="oSector" onchange="verificarSector(this)">
+                          <option value="">Cargando sectores...</option>
+                       </select>
+        
+                        <div id="divSectorOtro" style="display:none; margin-top: 10px;">
+                          <input type="text" id="oSectorOtroInput" placeholder="Especifique el sector..." style="border: 1px solid #2c82f6;">
+                        </div>
+                    </div>
+    
+                     <div class="input-group">
+                      <label>País</label>
+                      <select id="oPais">
+                       <option value="">Cargando países...</option>
+                       </select>
+                    </div>
             </div>
 
             <h4 style="margin-top:20px; color:#2c82f6;">Contacto Institucional (Público)</h4>
@@ -153,7 +158,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-acento btn-registrar" style="width: 100%; margin-top: 30px;">Finalizar Registro</button>
+          <button type="button" class="btn-acento btn-registrar" onclick="enviarFormularioManual()">Finalizar Registro</button>
           
           <p class="error-msg" id="mensajeError" style="display:none; color:red; margin-top:10px; font-weight: bold; text-align: center;"></p>
 

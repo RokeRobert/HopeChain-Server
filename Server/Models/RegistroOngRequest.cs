@@ -7,10 +7,10 @@ namespace TransparencyServer.Models
         // Datos del Usuario
         public string? uNombre { get; set; }
         
-        // --- CAMBIO AQUÍ ---
+       
         public string? uApellidoPaterno { get; set; }
         public string? uApellidoMaterno { get; set; }
-        // -------------------
+        
 
         public string? uCorreo { get; set; }
         public string? uPass { get; set; }
@@ -24,7 +24,10 @@ namespace TransparencyServer.Models
         public string? oDesc { get; set; }
         public string? oRFC { get; set; }
         public string? oWeb { get; set; }
-        public int? oSector { get; set; }
+
+
+        public string? oSector { get; set; } 
+
         public int? oPais { get; set; }
 
         // Datos Contacto

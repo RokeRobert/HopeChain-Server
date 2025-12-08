@@ -1,3 +1,26 @@
+
+
+
+
+#oDesc {
+    width: 100%;              
+    min-height: 120px;        
+    padding: 12px;            
+    font-family: inherit;    
+    font-size: 1rem;          
+    line-height: 1.5;         
+    border: 1px solid #ced4da; 
+    border-radius: 8px;       
+    resize: vertical;        
+    box-sizing: border-box;   
+}
+
+/* Opcional: un efecto visual cuando le das clic */
+#oDesc:focus {
+    border-color: #2c82f6;    /* Color azul al hacer foco (el de tu botón) */
+    outline: none;            /* Quita el borde azul feo por defecto del navegador */
+    box-shadow: 0 0 0 3px rgba(44, 130, 246, 0.2); /* Un brillo suave azul */
+}
 /* Ajuste para caja ancha */
 .wide-box {
     max-width: 900px !important;
