@@ -1,7 +1,7 @@
 // --- CONFIGURACIÓN ---
 const baseUrl = (typeof SERVER_BASE_URL !== 'undefined') ? SERVER_BASE_URL : 'http://localhost:5001';
 const API_REGISTRO = '/api/registro';
-const API_CATALOGOS = '/api/catalogos'; // <--- AGREGADO: Ruta para pedir los países
+const API_CATALOGOS = '/api/catalogos'; 
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('formRegistro');
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnSubmit.textContent = "Registrando...";
 
             // Capturar datos
-            // IMPORTANTE: Asegúrate que los IDs en tu HTML coincidan con estos
+            
             const nombres = document.getElementById('nombres').value.trim();
             const apellidoP = document.getElementById('apellidoP').value.trim();
             const apellidoM = document.getElementById('apellidoM').value.trim();
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// --- FUNCIÓN PARA CARGAR PAÍSES (NUEVA) ---
+
 async function cargarPaises() {
     try {
         const res = await fetch(baseUrl + API_CATALOGOS);
@@ -122,7 +122,7 @@ async function cargarPaises() {
         const data = await res.json();
         
         // Buscamos el select por su ID. 
-        // IMPORTANTE: En tu HTML debe ser <select id="pais">
+        
         const selectPais = document.getElementById('pais');
 
         if (selectPais && data.paises) {
